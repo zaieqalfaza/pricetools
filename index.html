@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PriceCraft - Kalkulator Harga Jual Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>var t=localStorage.getItem('pc-theme')||'dark';document.documentElement.setAttribute('data-theme',t);</script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-shield" viewBox="0 0 24 24" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-sqrt" viewBox="0 0 24 24" stroke-width="2"><path d="M4 16l4-8 4 6 8-10"/><path d="M16 4h4v4"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="i-bull" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-pct" viewBox="0 0 24 24" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 019 14"/></symbol>
+    <symbol id="i-eq" viewBox="0 0 24 24" stroke-width="2.5"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-chk" viewBox="0 0 24 24" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-excl" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+</svg>
+<div class="bg-atmo"></div>
+<div class="grid-pat"></div>
+<div class="toast-c" id="toastC"></div>
+
+<div class="main-w">
+
+    <nav class="top-nav">
+        <div style="max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="logo-dot"></div>
+                <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;">PriceCraft</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button class="theme-toggle" id="themeToggle" type="button" title="Mode Terang / Gelap">
+                    <svg id="iconSun" style="display:none" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg id="iconMoon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <div class="nav-right" id="navRight">
+                    <div style="display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--fg-muted);">
+                        <svg class="ico" style="color:var(--accent);width:.7rem;height:.7rem;"><use href="#i-shield"/></svg>
+                        Kalkulasi Lokal
+                    </div>
+                    <button class="nav-login-btn" id="navLoginBtn" type="button">
+                        <svg class="ico" style="width:.85rem;height:.85rem"><use href="#i-user"/></svg>
+                        Masuk / Daftar
+                    </button>
+                    <a href="/admin" class="nav-admin-btn" title="Admin Panel">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header style="max-width:1100px;margin:0 auto;padding:48px 20px 0;">
+        <div class="hero-badge">
+            <div class="dot-live"></div>
+            Kalkulator Harga Jual Marketplace
+        </div>
+        <h1 class="hero-title" style="margin-top:18px;">
+            Tools Cerdas Untuk Seller<br>
+            <span class="at">Online 2026</span>
+        </h1>
+        <p class="hero-by" style="margin-top:10px;">by <span style="color:var(--accent);font-weight:600;">PriceCraft.id</span></p>
+        <p class="hero-sub" style="margin-top:18px;">
+            Tentukan harga jual yang tepat di Shopee, Tokopedia, TikTok Shop &amp; Lazada. Hitung HPP otomatis, atur target profit, dan lihat rekomendasi harga terbaik per marketplace — semua dalam satu tools. Simpan riwayat perhitungan &amp; export ke Excel/PDF dengan mudah.
+        </p>
+        <div class="hero-btns" style="margin-top:28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <button class="hero-cta-main" id="btnMulaiHitung" type="button">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/></svg>
+                Mulai Hitung
+            </button>
+            <button class="hero-cta-tips" id="btnTipsPricing" type="button">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Tips Pricing
+            </button>
+        </div>
+        <div class="hero-features" style="margin-top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+            <div class="hf-card">
+                <div class="hf-num">4+</div>
+                <div class="hf-label">Marketplace <span style="color:var(--fg-muted)">· Didukung</span></div>
+            </div>
+            <div class="hf-card">
+                <div class="hf-num">Real-time</div>
+                <div class="hf-label">Instan <span style="color:var(--fg-muted)">· Kalkulasi</span></div>
+            </div>
+            <div class="hf-card">
+                <div class="hf-num">100%</div>
+                <div class="hf-label">Akurat <span style="color:var(--fg-muted)">· Presisi</span></div>
+            </div>
+            <div class="hf-card">
+                <div class="hf-num">Aman</div>
+                <div class="hf-label">Profit <span style="color:var(--fg-muted)">· Terjamin</span></div>
+            </div>
+        </div>
+    </header>
+
+    <main style="max-width:1100px;margin:0 auto;padding:40px 20px 0;">
+        <section class="hpp-section" id="hppSection" aria-label="Kalkulator HPP">
+            <div class="hpp-card">
+                <div class="hpp-card-hdr">
+                    <div class="hpp-card-ico">
+                        <svg class="ico" style="color:var(--warning);width:1.15rem;height:1.15rem"><use href="#i-calc"/></svg>
+                    </div>
+                    <div>
+                        <h2>Kalkulator HPP Otomatis</h2>
+                        <p>Hitung HPP produksi secara detail dari bahan baku, biaya jahit, hingga kemasan. Gunakan hasilnya untuk kalkulator harga jual di bawah.</p>
+                    </div>
+                </div>
+
+                <div class="hpp-nama-input">
+                    <label for="hppNamaProduk">
+                        <svg class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        Nama Produk
+                    </label>
+                    <input type="text" id="hppNamaProduk" placeholder="Contoh: Kasur Polos Premium" autocomplete="off" />
+                </div>
+
+                <div class="hpp-sub">
+                    <div class="hpp-sub-hdr">
+                        <div class="hpp-sub-ico bahan">B</div>
+                        <h3>Bahan Baku / Produk</h3>
+                    </div>
+                    <div class="bahan-hdr-row">
+                        <span>Nama Bahan</span>
+                        <span>Harga / Satuan</span>
+                        <span>Jumlah</span>
+                        <span>Subtotal</span>
+                        <span></span>
+                    </div>
+                    <div id="bahanList"></div>
+                    <button class="add-row-btn" id="addBahanBtn" type="button">
+                        <span class="plus-ico">+</span> Tambah Bahan Baku
+                    </button>
+                </div>
+
+                <div class="hpp-sub">
+                    <div class="hpp-sub-hdr">
+                        <div class="hpp-sub-ico prod">P</div>
+                        <h3>Biaya Produksi (Labor Cost)</h3>
+                    </div>
+                    <div class="prod-grid">
+                        <div class="prod-item">
+                            <label for="biayaJahit">Biaya Jahit / Tenaga Kerja per Produk</label>
+                            <div class="inp-wrap">
+                                <span class="inp-pfx">Rp</span>
+                                <input type="text" id="biayaJahit" class="main-inp" placeholder="25.000" inputmode="numeric" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="prod-item">
+                            <label for="biayaLain">Biaya Lainnya (Opsional)</label>
+                            <div class="inp-wrap">
+                                <span class="inp-pfx">Rp</span>
+                                <input type="text" id="biayaLain" class="main-inp" placeholder="0" inputmode="numeric" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hpp-sub">
+                    <div class="hpp-sub-hdr">
+                        <div class="hpp-sub-ico kem">K</div>
+                        <h3>Biaya Kemasan (Packaging)</h3>
+                    </div>
+                    <div class="kem-hdr-row">
+                        <span>Nama Item</span>
+                        <span>Harga</span>
+                        <span></span>
+                    </div>
+                    <div id="kemasanList"></div>
+                    <button class="add-row-btn" id="addKemasanBtn" type="button">
+                        <span class="plus-ico">+</span> Tambah Item Kemasan
+                    </button>
+                </div>
+
+                <div class="hpp-admin">
+                    <span class="hpp-admin-lbl">
+                        <svg class="ico"><use href="#i-warn"/></svg>
+                        Fee Admin Marketplace
+                    </span>
+                    <input type="text" id="hppAdminFee" class="hpp-admin-inp" value="8" inputmode="numeric">
+                    <span class="hpp-admin-suf">%</span>
+                </div>
+
+                <button class="hpp-cta" id="btnHPP" type="button">
+                    <svg class="ico btn-ico" style="width:1.1rem;height:1.1rem"><use href="#i-sqrt"/></svg>
+                    <span class="btn-text">Hitung HPP Sekarang</span>
+                </button>
+                <div class="lock-notice" id="hppLockNotice" style="display:none">
+                    <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-lock"/></svg>
+                    <span>Login atau daftar terlebih dahulu untuk menghitung HPP</span>
+                </div>
+
+                <div class="hpp-results" id="hppResults">
+                    <div class="hpp-res-inner">
+                        <div class="hpp-breakdown">
+                            <div class="hpp-bk-item">
+                                <span class="bk-l"><span class="bk-dot" style="background:var(--warning)"></span> Total Bahan Baku</span>
+                                <span class="bk-v c-bahan" id="hppBahanTotal">Rp 0</span>
+                            </div>
+                            <div class="hpp-bk-item">
+                                <span class="bk-l"><span class="bk-dot" style="background:var(--accent)"></span> Biaya Produksi</span>
+                                <span class="bk-v c-prod" id="hppProdTotal">Rp 0</span>
+                            </div>
+                            <div class="hpp-bk-item">
+                                <span class="bk-l"><span class="bk-dot" style="background:var(--shopee)"></span> Biaya Kemasan</span>
+                                <span class="bk-v c-kem" id="hppKemTotal">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div class="hpp-total-bar">
+                            <span class="ht-l">
+                                <svg class="ico"><use href="#i-bull"/></svg>
+                                Total HPP Produksi
+                            </span>
+                            <span class="ht-v" id="hppGrandTotal">Rp 0</span>
+                        </div>
+
+                        <div class="hpp-nett-bar">
+                            <span class="hn-l">
+                                HPP Marketplace (Nett)
+                                <small id="hppNettNote">Biaya nyata setelah fee admin 8%</small>
+                            </span>
+                            <span class="hn-v" id="hppNett">Rp 0</span>
+                        </div>
+
+                        <div class="hpp-margin-row">
+                            <span class="hm-lbl">Target Profit Margin</span>
+                            <input type="range" class="hm-sl" id="hppMargin" min="10" max="80" value="30" step="5">
+                            <span class="hm-val" id="hppMarginVal">30%</span>
+                        </div>
+
+                        <div class="hpp-reco-bar">
+                            <span class="hr-l">
+                                <svg class="ico"><use href="#i-chart"/></svg>
+                                Rekomendasi Harga Jual
+                            </span>
+                            <span class="hr-v" id="hppRecoPrice">Rp 0</span>
+                        </div>
+
+                        <div class="hpp-formula" id="hppFormula">
+                            Harga Jual = Total HPP &divide; (1 &minus; Target Margin %)
+                        </div>
+
+                        <button class="hpp-use-btn" id="btnGunakanHPP" type="button">
+                            Gunakan HPP Ini ke Kalkulator Harga Jual <span style="font-size:1.1rem">&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" id="inpGrid">
+
+            <div class="inp-card">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+                    <div style="width:34px;height:34px;border-radius:10px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;">
+                        <svg class="ico" style="color:var(--accent);width:.85rem;height:.85rem;"><use href="#i-calc"/></svg>
+                    </div>
+                    <h2 style="font-size:1.05rem;font-weight:700;">Input Data</h2>
+                </div>
+
+                <div class="inp-grp">
+                    <label class="inp-lbl" for="inputNama">
+                        <svg class="ico"><use href="#i-box"/></svg> Nama Produk
+                    </label>
+                    <div class="inp-wrap">
+                        <input type="text" id="inputNama" class="main-inp nopfx" placeholder="Kasur Polos Premium" autocomplete="off" aria-label="Nama Produk">
+                    </div>
+                </div>
+
+                <div class="inp-grp">
+                    <label class="inp-lbl" for="inputHPP">
+                        <svg class="ico"><use href="#i-box"/></svg> Total HPP
+                    </label>
+                    <div class="inp-wrap">
+                        <span class="inp-pfx">Rp</span>
+                        <input type="text" id="inputHPP" class="main-inp" placeholder="97.650" value="97.650" inputmode="numeric" autocomplete="off" aria-label="Total HPP">
+                    </div>
+                </div>
+
+                <div class="inp-grp">
+                    <label class="inp-lbl" for="inputProfit">
+                        <svg class="ico"><use href="#i-bull"/></svg> Target Profit
+                    </label>
+                    <div class="inp-wrap">
+                        <span class="inp-pfx">Rp</span>
+                        <input type="text" id="inputProfit" class="main-inp" placeholder="50.000" value="50.000" inputmode="numeric" autocomplete="off" aria-label="Target Profit">
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border);margin:22px 0 20px;"></div>
+
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                    <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,171,64,.15);display:flex;align-items:center;justify-content:center;">
+                        <svg class="ico" style="color:var(--warning);width:.85rem;height:.85rem;"><use href="#i-pct"/></svg>
+                    </div>
+                    <h2 style="font-size:1.05rem;font-weight:700;">Persentase Potongan Marketplace</h2>
+                </div>
+
+                <div class="fee-row">
+                    <div class="fee-ico shopee">S</div>
+                    <span class="fee-nm">Shopee</span>
+                    <input type="range" class="fee-sl shopee" id="feeShopee" min="0" max="30" value="10" aria-label="Fee Shopee">
+                    <span class="fee-val shopee" id="fvShopee">10%</span>
+                </div>
+                <div class="fee-row">
+                    <div class="fee-ico tokped">T</div>
+                    <span class="fee-nm">Tokopedia</span>
+                    <input type="range" class="fee-sl tokped" id="feeTokped" min="0" max="30" value="9" aria-label="Fee Tokopedia">
+                    <span class="fee-val tokped" id="fvTokped">9%</span>
+                </div>
+                <div class="fee-row">
+                    <div class="fee-ico tiktok">TT</div>
+                    <span class="fee-nm">TikTok Shop</span>
+                    <input type="range" class="fee-sl tiktok" id="feeTiktok" min="0" max="30" value="10" aria-label="Fee TikTok">
+                    <span class="fee-val tiktok" id="fvTiktok">10%</span>
+                </div>
+                <div class="fee-row">
+                    <div class="fee-ico lazada">L</div>
+                    <span class="fee-nm">Lazada</span>
+                    <input type="range" class="fee-sl lazada" id="feeLazada" min="0" max="30" value="8" aria-label="Fee Lazada">
+                    <span class="fee-val lazada" id="fvLazada">8%</span>
+                </div>
+
+                <div class="info-box info-w" style="margin-top:14px;">
+                    <svg class="ico"><use href="#i-warn"/></svg>
+                    Sesuaikan persentase dengan fee terkini (admin + layanan + biaya tambahan lainnya).
+                </div>
+
+                <button class="hitung-btn" id="btnHitung" type="button">
+                    <svg class="ico btn-ico" style="width:1.1rem;height:1.1rem"><use href="#i-play"/></svg>
+                    <span class="btn-text">Hitung Harga Jual</span>
+                </button>
+            </div>
+
+            <div class="inp-card status-card" id="statusCard">
+                <div id="statusReady" class="status-state">
+                    <div class="status-icon">
+                        <svg class="ico" style="color:var(--accent);width:2rem;height:2rem;"><use href="#i-calc"/></svg>
+                    </div>
+                    <div class="status-tt">Siap Menghitung!</div>
+                    <p class="status-desc">Masukkan data produk Anda, atur persentase potongan, lalu klik tombol untuk melihat hasilnya.</p>
+                    <div class="status-steps">
+                        <div class="status-step">
+                            <span class="status-step-n">1</span>
+                            <span>Hitung HPP di kalkulator atas</span>
+                        </div>
+                        <div class="status-step">
+                            <span class="status-step-n">2</span>
+                            <span>Atur persentase potongan marketplace</span>
+                        </div>
+                        <div class="status-step">
+                            <span class="status-step-n">3</span>
+                            <span>Klik "Hitung Harga Jual"</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="statusDone" class="status-state" style="display:none">
+                    <div class="status-icon done">
+                        <svg class="ico" style="color:var(--accent);width:2rem;height:2rem;"><use href="#i-chk"/></svg>
+                    </div>
+                    <div class="status-tt">Berhasil Dihitung!</div>
+                    <p class="status-desc" id="statusSummary">-</p>
+                    <div class="status-highlight" id="statusHighlight"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-area" id="hasilSection">
+            <section style="margin-top:40px;" aria-label="Hasil Perhitungan">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                    <div style="width:4px;height:22px;border-radius:2px;background:var(--accent);"></div>
+                    <h2 style="font-size:1.2rem;font-weight:700;">Hasil Perhitungan</h2>
+                </div>
+                <div class="res-grid">
+                    <div class="res-card shopee">
+                        <div class="glow"></div>
+                        <div class="badge-best" id="badgeShopee"><svg class="ico"><use href="#i-crown"/></svg> Terendah</div>
+                        <div class="rm-label">
+                            <div class="rm-ico">S</div>
+                            <span class="rm-name">Shopee</span>
+                            <span class="rm-tag" id="tagShopee">Fee 10%</span>
+                        </div>
+                        <div class="res-price" id="priceShopee"><span class="prp">Rp</span> ---</div>
+                        <div class="bd-list" id="brkShopee"></div>
+                        <div class="bd-bar"><div class="bar-h" id="bHShopee" style="width:0%"></div><div class="bar-p" id="bPShopee" style="width:0%"></div><div class="bar-f" id="bFShopee" style="width:0%"></div></div>
+                        <div class="bar-leg"><span><span class="ldot" style="background:var(--warning)"></span> HPP</span><span><span class="ldot" style="background:#69f0ae"></span> Profit</span><span><span class="ldot" style="background:var(--shopee)"></span> Fee</span></div>
+                    </div>
+                    <div class="res-card tokped">
+                        <div class="glow"></div>
+                        <div class="badge-best" id="badgeTokped"><svg class="ico"><use href="#i-crown"/></svg> Terendah</div>
+                        <div class="rm-label">
+                            <div class="rm-ico">T</div>
+                            <span class="rm-name">Tokopedia</span>
+                            <span class="rm-tag" id="tagTokped">Fee 9%</span>
+                        </div>
+                        <div class="res-price" id="priceTokped"><span class="prp">Rp</span> ---</div>
+                        <div class="bd-list" id="brkTokped"></div>
+                        <div class="bd-bar"><div class="bar-h" id="bHTokped" style="width:0%"></div><div class="bar-p" id="bPTokped" style="width:0%"></div><div class="bar-f" id="bFTokped" style="width:0%"></div></div>
+                        <div class="bar-leg"><span><span class="ldot" style="background:var(--warning)"></span> HPP</span><span><span class="ldot" style="background:#69f0ae"></span> Profit</span><span><span class="ldot" style="background:var(--tokped)"></span> Fee</span></div>
+                    </div>
+                    <div class="res-card tiktok">
+                        <div class="glow"></div>
+                        <div class="badge-best" id="badgeTiktok"><svg class="ico"><use href="#i-crown"/></svg> Terendah</div>
+                        <div class="rm-label">
+                            <div class="rm-ico">TT</div>
+                            <span class="rm-name">TikTok Shop</span>
+                            <span class="rm-tag" id="tagTiktok">Fee 10%</span>
+                        </div>
+                        <div class="res-price" id="priceTiktok"><span class="prp">Rp</span> ---</div>
+                        <div class="bd-list" id="brkTiktok"></div>
+                        <div class="bd-bar"><div class="bar-h" id="bHTiktok" style="width:0%"></div><div class="bar-p" id="bPTiktok" style="width:0%"></div><div class="bar-f" id="bFTiktok" style="width:0%"></div></div>
+                        <div class="bar-leg"><span><span class="ldot" style="background:var(--warning)"></span> HPP</span><span><span class="ldot" style="background:#69f0ae"></span> Profit</span><span><span class="ldot" style="background:var(--tiktok)"></span> Fee</span></div>
+                    </div>
+                    <div class="res-card lazada">
+                        <div class="glow"></div>
+                        <div class="badge-best" id="badgeLazada"><svg class="ico"><use href="#i-crown"/></svg> Terendah</div>
+                        <div class="rm-label">
+                            <div class="rm-ico">L</div>
+                            <span class="rm-name">Lazada</span>
+                            <span class="rm-tag" id="tagLazada">Fee 8%</span>
+                        </div>
+                        <div class="res-price" id="priceLazada"><span class="prp">Rp</span> ---</div>
+                        <div class="bd-list" id="brkLazada"></div>
+                        <div class="bd-bar"><div class="bar-h" id="bHLazada" style="width:0%"></div><div class="bar-p" id="bPLazada" style="width:0%"></div><div class="bar-f" id="bFLazada" style="width:0%"></div></div>
+                        <div class="bar-leg"><span><span class="ldot" style="background:var(--warning)"></span> HPP</span><span><span class="ldot" style="background:#69f0ae"></span> Profit</span><span><span class="ldot" style="background:var(--lazada)"></span> Fee</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="result-area" id="recoSection">
+            <section style="margin-top:28px;" aria-label="Rekomendasi">
+                <div class="reco-card">
+                    <div class="reco-hdr">
+                        <div class="reco-ib" id="recoIB"><svg class="ico"><use href="#i-trophy"/></svg></div>
+                        <div>
+                            <div style="font-size:.7rem;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.07em;">Analisis Otomatis</div>
+                            <div class="reco-tt" id="recoTT">Menghitung...</div>
+                        </div>
+                    </div>
+                    <div class="reco-body">
+                        <div class="reco-st">
+                            <div class="reco-sl">Marketplace Terbaik</div>
+                            <div class="reco-sv" id="recoBest" style="color:var(--accent);">-</div>
+                            <div class="reco-ss" id="recoBestS">Harga jual paling kompetitif</div>
+                        </div>
+                        <div class="reco-st">
+                            <div class="reco-sl">Hemat vs Tertinggi</div>
+                            <div class="reco-sv" id="recoSave" style="color:#69f0ae;">-</div>
+                            <div class="reco-ss" id="recoSaveS">Selisih harga jual</div>
+                        </div>
+                        <div class="reco-st">
+                            <div class="reco-sl">Margin Profit</div>
+                            <div class="reco-sv" id="recoMargin" style="color:var(--warning);">-</div>
+                            <div class="reco-ss" id="recoMarginS">Profit dibanding HPP</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <div style="font-size:.74rem;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Peringkat Harga Terendah</div>
+                        <div id="rankC">
+                            <div class="rank-row" style="opacity:.4"><span class="rank-n g">1</span><span class="rank-nm">-</span><div class="rank-bt"><div class="rank-bf" style="width:0%"></div></div><span class="rank-pr">-</span></div>
+                            <div class="rank-row" style="opacity:.4"><span class="rank-n s">2</span><span class="rank-nm">-</span><div class="rank-bt"><div class="rank-bf" style="width:0%"></div></div><span class="rank-pr">-</span></div>
+                            <div class="rank-row" style="opacity:.4"><span class="rank-n b">3</span><span class="rank-nm">-</span><div class="rank-bt"><div class="rank-bf" style="width:0%"></div></div><span class="rank-pr">-</span></div>
+                        </div>
+                    </div>
+                    <div class="reco-det" id="recoDet">
+                        <svg class="ico" style="color:var(--accent)"><use href="#i-bulb"/></svg>
+                        Masukkan HPP dan target profit untuk melihat rekomendasi.
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Marketplace Fee Auto-Update Section -->
+        <section class="fee-update-section" id="feeUpdateSection" aria-label="Marketplace Fee Auto-Update" style="margin-top:36px;">
+            <div class="fee-update-card">
+                <div class="fee-update-hdr">
+                    <div class="fee-update-hdr-ico">
+                        <svg class="ico"><use href="#i-pct"/></svg>
+                    </div>
+                    <div>
+                        <h2>Marketplace Fee Auto-Update</h2>
+                        <p class="fee-update-sub">Database biaya marketplace terbaru. Pilih kategori produk lalu terapkan langsung ke kalkulator Anda.</p>
+                    </div>
+                    <span class="fee-update-badge" id="feeUpdateBadge" style="display:none;">Update tersedia!</span>
+                </div>
+                <div class="fee-update-controls">
+                    <div class="fee-update-cat">
+                        <label for="feeCatSelect" class="fee-update-cat-lbl">
+                            <svg class="ico"><use href="#i-box"/></svg> Kategori Produk
+                        </label>
+                        <select id="feeCatSelect" class="fee-cat-select">
+                            <option value="Fashion">Fashion &amp; Pakaian</option>
+                            <option value="Elektronik">Elektronik &amp; Gadget</option>
+                            <option value="FMCG">FMCG &amp; Kebutuhan Rumah</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <button class="fee-apply-btn" id="btnApplyFee" type="button">
+                        <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-chk"/></svg>
+                        Terapkan Fee Otomatis
+                    </button>
+                </div>
+                <div class="fee-update-grid" id="feeUpdateGrid">
+                    <!-- Filled dynamically by JS -->
+                </div>
+                <div class="fee-update-footer">
+                    <div class="fee-update-info">
+                        <svg class="ico" style="color:var(--fg-muted)"><use href="#i-info"/></svg>
+                        <span>Fee otomatis diterapkan ke kalkulator harga jual. Anda bisa tetap menyesuaikan manual via slider di atas.</span>
+                    </div>
+                    <div class="fee-update-date">
+                        Terakhir diperbarui: <strong id="feeLastUpdated">Mei 2026</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Break-Even Calculator (BEP) -->
+        <section class="bep-section" id="bepSection" aria-label="Break-Even Calculator" style="margin-top:36px;">
+            <div class="bep-card">
+                <div class="bep-card-hdr">
+                    <div class="bep-card-ico">
+                        <svg class="ico" style="color:var(--warning);width:1.15rem;height:1.15rem"><use href="#i-chart"/></svg>
+                    </div>
+                    <div>
+                        <h2>Break-Even Calculator (BEP)</h2>
+                        <p class="bep-card-desc">Hitung berapa unit yang harus terjual agar modal balik. Masukkan biaya tetap per bulan dan profit per unit untuk mengetahui titik impas Anda.</p>
+                    </div>
+                </div>
+                <div class="bep-inputs">
+                    <div class="bep-input-group">
+                        <label for="bepFixedCost">
+                            <svg class="ico"><use href="#i-box"/></svg> Biaya Tetap per Bulan
+                        </label>
+                        <div class="inp-wrap">
+                            <span class="inp-pfx">Rp</span>
+                            <input type="text" id="bepFixedCost" class="main-inp" placeholder="5.000.000" inputmode="numeric" autocomplete="off" aria-label="Biaya Tetap per Bulan">
+                        </div>
+                        <small class="bep-input-hint">Sewa, gaji karyawan, listrik, internet, dll.</small>
+                    </div>
+                    <div class="bep-input-group">
+                        <label for="bepVariableCost">
+                            <svg class="ico"><use href="#i-box"/></svg> HPP per Unit (Variabel)
+                        </label>
+                        <div class="inp-wrap">
+                            <span class="inp-pfx">Rp</span>
+                            <input type="text" id="bepVariableCost" class="main-inp" placeholder="97.650" inputmode="numeric" autocomplete="off" aria-label="HPP per Unit">
+                        </div>
+                        <small class="bep-input-hint">Otomatis terisi dari kalkulator HPP di atas</small>
+                    </div>
+                    <div class="bep-input-group">
+                        <label for="bepSellingPrice">
+                            <svg class="ico"><use href="#i-chart"/></svg> Harga Jual per Unit
+                        </label>
+                        <div class="inp-wrap">
+                            <span class="inp-pfx">Rp</span>
+                            <input type="text" id="bepSellingPrice" class="main-inp" placeholder="165.000" inputmode="numeric" autocomplete="off" aria-label="Harga Jual per Unit">
+                        </div>
+                        <small class="bep-input-hint">Rata-rata harga jual di marketplace</small>
+                    </div>
+                </div>
+                <button class="bep-cta" id="btnBEP" type="button">
+                    <svg class="ico btn-ico" style="width:1.1rem;height:1.1rem"><use href="#i-eq"/></svg>
+                    <span class="btn-text">Hitung Break-Even</span>
+                </button>
+                <div class="bep-results" id="bepResults">
+                    <div class="bep-res-inner">
+                        <div class="bep-main-result">
+                            <div class="bep-main-label">
+                                <svg class="ico"><use href="#i-eq"/></svg> Break-Even Point (BEP)
+                            </div>
+                            <div class="bep-main-value" id="bepUnits">0</div>
+                            <div class="bep-main-unit">unit per bulan</div>
+                        </div>
+                        <div class="bep-detail-grid">
+                            <div class="bep-detail-item">
+                                <div class="bep-detail-lbl">Biaya Tetap / Bulan</div>
+                                <div class="bep-detail-val" id="bepResFixedCost">Rp 0</div>
+                            </div>
+                            <div class="bep-detail-item">
+                                <div class="bep-detail-lbl">HPP per Unit</div>
+                                <div class="bep-detail-val" id="bepResVariableCost">Rp 0</div>
+                            </div>
+                            <div class="bep-detail-item">
+                                <div class="bep-detail-lbl">Harga Jual per Unit</div>
+                                <div class="bep-detail-val" id="bepResSellingPrice">Rp 0</div>
+                            </div>
+                            <div class="bep-detail-item highlight">
+                                <div class="bep-detail-lbl">Margin per Unit</div>
+                                <div class="bep-detail-val" id="bepResMargin">Rp 0</div>
+                            </div>
+                            <div class="bep-detail-item highlight">
+                                <div class="bep-detail-lbl">Margin Percentage</div>
+                                <div class="bep-detail-val" id="bepResMarginPct">0%</div>
+                            </div>
+                            <div class="bep-detail-item highlight">
+                                <div class="bep-detail-lbl">Omzet BEP / Bulan</div>
+                                <div class="bep-detail-val" id="bepResRevenue">Rp 0</div>
+                            </div>
+                        </div>
+                        <div class="bep-insights" id="bepInsights"></div>
+                        <div class="bep-scenarios" id="bepScenarios">
+                            <div class="bep-scenarios-title">Simulasi Target Profit</div>
+                            <div class="bep-scenario-grid" id="bepScenarioGrid"></div>
+                        </div>
+                        <div class="bep-formula" id="bepFormula">
+                            BEP = Biaya Tetap / (Harga Jual - HPP per Unit)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="fee-info-section" style="max-width:1100px;margin-left:auto;margin-right:auto;padding:0 20px;">
+            <div class="fee-info-card">
+                <div class="fee-info-hdr">
+                    <div class="fee-info-hdr-ico">
+                        <svg class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </div>
+                    <h2>Info Biaya Seller Marketplace</h2>
+                </div>
+                <div class="fee-info-sub">Ringkasan biaya dan potongan seller terbaru 2026 untuk setiap marketplace. Gunakan sebagai referensi saat menyesuaikan persentase potongan di kalkulator di atas.</div>
+
+                <div class="fee-info-grid">
+                    <!-- SHOPEE -->
+                    <div class="fee-mk-card shopee">
+                        <div class="fee-mk-hdr">
+                            <div class="fee-mk-ico">S</div>
+                            <span class="fee-mk-name">Shopee</span>
+                            <span class="fee-mk-year">2026</span>
+                        </div>
+                        <div class="fee-mk-list">
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Biaya Admin</span><span class="fv">4.25% - 10%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Fashion / FMCG</span><span class="fv">10%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Elektronik</span><span class="fv">5.25% - 9.5%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Proses Pesanan</span><span class="fv">Rp 1.250</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Transaksi (Payment)</span><span class="fv">~2.18%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Gratis Ongkir XTRA</span><span class="fv">4% - 4.5%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Pre-Order</span><span class="fv">+3%</span></div>
+                            <div class="fee-mk-row total"><span class="fl">Total Efektif*</span><span class="fv">~6% - 13%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- TOKOPEDIA -->
+                    <div class="fee-mk-card tokped">
+                        <div class="fee-mk-hdr">
+                            <div class="fee-mk-ico">T</div>
+                            <span class="fee-mk-name">Tokopedia</span>
+                            <span class="fee-mk-year">2026</span>
+                        </div>
+                        <div class="fee-mk-list">
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Platform</span><span class="fv">6.97% - 10%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Diskon Kategori</span><span class="fv">s/d 20% off</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Dinamis</span><span class="fv">Maks Rp 40.000</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Proses Pesanan</span><span class="fv">Rp 1.250</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Biaya Logistik**</span><span class="fv">Rp 260 - 3.000</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Pre-Order</span><span class="fv">+3%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Power Merchant</span><span class="fv">1.5% - 3.5%</span></div>
+                            <div class="fee-mk-row total"><span class="fl">Total Efektif*</span><span class="fv">~8% - 12%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- TIKTOK SHOP -->
+                    <div class="fee-mk-card tiktok">
+                        <div class="fee-mk-hdr">
+                            <div class="fee-mk-ico">TT</div>
+                            <span class="fee-mk-name">TikTok Shop</span>
+                            <span class="fee-mk-year">2026</span>
+                        </div>
+                        <div class="fee-mk-list">
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Platform</span><span class="fv">2.5% - 10%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Kategori Standar</span><span class="fv">6.97% - 8%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Dinamis</span><span class="fv">Maks Rp 40.000</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Proses Pesanan</span><span class="fv">Rp 1.250</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Biaya Logistik**</span><span class="fv">Rp 260 - 3.000</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Affiliate</span><span class="fv">5% - 20%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Pre-Order</span><span class="fv">+3%</span></div>
+                            <div class="fee-mk-row total"><span class="fl">Total Efektif*</span><span class="fv">~8% - 12%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- LAZADA -->
+                    <div class="fee-mk-card lazada">
+                        <div class="fee-mk-hdr">
+                            <div class="fee-mk-ico">L</div>
+                            <span class="fee-mk-name">Lazada</span>
+                            <span class="fee-mk-year">2026</span>
+                        </div>
+                        <div class="fee-mk-list">
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Komisi Platform</span><span class="fv">1.5% - 6%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Fashion</span><span class="fv">~4% - 6%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Elektronik</span><span class="fv">~4%</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Proses Pesanan</span><span class="fv">Rp 1.250</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Pembayaran</span><span class="fv">Termasuk komisi</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> Cap Komisi</span><span class="fv">Rp 10K - 20K</span></div>
+                            <div class="fee-mk-row"><span class="fl"><svg class="ico"><use href="#i-pct"/></svg> LazMall</span><span class="fv">Rate lebih tinggi</span></div>
+                            <div class="fee-mk-row total"><span class="fl">Total Efektif*</span><span class="fv">~4% - 8%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fee-info-note">
+                    <svg class="ico"><use href="#i-warn"/></svg>
+                    <strong>* Total Efektif</strong> = estimasi potongan tanpa biaya iklan (ads). Biaya iklan bisa menambah 3-15% tergantung marketplace.
+                    <strong>** Biaya Logistik</strong> Rp 260-3.000 per paket berlaku untuk Tokopedia & TikTok Shop (Mei 2026). Semua rate bisa berubah sewaktu-waktu sesuai kebijakan marketplace. Verifikasi di seller center resmi masing-masing.
+                </div>
+            </div>
+        </div>
+
+        <div class="result-area" id="chartSection">
+            <section style="margin-top:36px;" aria-label="Perbandingan Visual">
+                <div class="chart-c">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+                        <div style="width:34px;height:34px;border-radius:10px;background:rgba(0,230,118,.1);display:flex;align-items:center;justify-content:center;">
+                            <svg class="ico" style="color:var(--accent);width:.85rem;height:.85rem;"><use href="#i-chart"/></svg>
+                        </div>
+                        <h3 style="font-size:1.02rem;font-weight:700;">Perbandingan Harga Jual</h3>
+                    </div>
+                    <div class="bar-chart">
+                        <div class="bar-col"><div class="bar-fill shopee" id="cBShopee" style="height:0%"><span class="bar-amt" id="cAShopee" style="color:var(--shopee)">-</span></div><span class="bar-lbl">Shopee</span></div>
+                        <div class="bar-col"><div class="bar-fill tokped" id="cBTokped" style="height:0%"><span class="bar-amt" id="cATokped" style="color:var(--tokped)">-</span></div><span class="bar-lbl">Tokopedia</span></div>
+                        <div class="bar-col"><div class="bar-fill tiktok" id="cBTiktok" style="height:0%"><span class="bar-amt" id="cATiktok" style="color:var(--tiktok)">-</span></div><span class="bar-lbl">TikTok Shop</span></div>
+                        <div class="bar-col"><div class="bar-fill lazada" id="cBLazada" style="height:0%"><span class="bar-amt" id="cALazada" style="color:var(--lazada)">-</span></div><span class="bar-lbl">Lazada</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="result-area" id="exportSection">
+            <div class="export-toolbar" id="exportToolbar">
+                <button class="export-btn save" id="btnSaveCalc" type="button">
+                    <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-save"/></svg>
+                    <span>Simpan ke Riwayat</span>
+                </button>
+                <button class="export-btn excel" id="btnExportExcel" type="button">
+                    <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-table"/></svg>
+                    <span>Export Excel</span>
+                </button>
+                <button class="export-btn pdf" id="btnExportPDF" type="button">
+                    <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-file"/></svg>
+                    <span>Export PDF</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="history-section" id="historySection" style="max-width:1100px;margin-left:auto;margin-right:auto;padding:0 20px;display:none;">
+        <div class="history-card">
+            <div class="history-hdr">
+                <div class="history-hdr-ico">
+                    <svg class="ico" style="width:1rem;height:1rem"><use href="#i-clock"/></svg>
+                </div>
+                <h2>Riwayat Perhitungan <span class="history-count" id="historyCount">0</span></h2>
+            </div>
+            <div class="history-export-row" id="historyExportRow" style="display:none;">
+                <span class="export-title">
+                    <svg class="ico" style="width:.85rem;height:.85rem"><use href="#i-download"/></svg>
+                    Export Semua Data:
+                </span>
+                <button class="export-btn excel export-btn-all" id="btnExportAllExcel" type="button">
+                    <svg class="ico" style="width:.8rem;height:.8rem"><use href="#i-table"/></svg>
+                    Excel
+                </button>
+                <button class="export-btn pdf export-btn-all" id="btnExportAllPDF" type="button">
+                    <svg class="ico" style="width:.8rem;height:.8rem"><use href="#i-file"/></svg>
+                    PDF
+                </button>
+            </div>
+            <div id="historyContent">
+                <div class="history-empty">
+                    <svg class="ico" style="width:2rem;height:2rem"><use href="#i-clock"/></svg>
+                    Belum ada riwayat perhitungan. Mulai hitung produk Anda sekarang!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tips-modal" id="tipsModal">
+        <div class="tips-box">
+            <button class="auth-close" id="tipsCloseBtn" type="button">&times;</button>
+            <div class="auth-hdr">
+                <div class="auth-hdr-ico" style="background:rgba(0,230,118,.1);">
+                    <svg width="24" height="24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <h2>Tips Pricing untuk Seller Online</h2>
+                <p style="font-size:.82rem;color:var(--fg-muted);margin-top:4px;">Strategi menentukan harga jual yang optimal</p>
+            </div>
+            <div class="tips-list">
+                <div class="tips-item">
+                    <div class="tips-num">01</div>
+                    <div class="tips-content">
+                        <h4>Hitung HPP dengan Teliti</h4>
+                        <p>Masukkan semua biaya produksi: bahan baku, packaging, tenaga kerja, listrik, dan biaya operasional lainnya. Jangan lupa biaya pengiriman &amp; return.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">02</div>
+                    <div class="tips-content">
+                        <h4>Target Profit Minimal 20-30%</h4>
+                        <p>Untuk bisnis online, margin profit 20-30% adalah standar sehat. Hindari pricing terlalu murah yang bisa merusak brand &amp; tidak sustainable.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">03</div>
+                    <div class="tips-content">
+                        <h4>Perhatikan Biaya Marketplace</h4>
+                        <p>Setiap marketplace punya fee berbeda: Shopee 4-10%, Tokopedia 5-10%, TikTok Shop 5-10%, Lazada 1-6%. Gunakan kalkulator ini agar profit tidak terpotong.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">04</div>
+                    <div class="tips-content">
+                        <h4>Gunakan Strategi Psychological Pricing</h4>
+                        <p>Harga Rp 99.000 terlihat lebih murah dari Rp 100.000 meski selisih kecil. Ini teknik psikologi harga yang efektif untuk meningkatkan konversi.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">05</div>
+                    <div class="tips-content">
+                        <h4>Bedakan Harga per Marketplace</h4>
+                        <p>Marketplace dengan fee lebih rendah bisa dijadikan harga kompetitif. Sesuaikan harga per platform agar profit konsisten di semua channel.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">06</div>
+                    <div class="tips-content">
+                        <h4>Monitor Harga Kompetitor</h4>
+                        <p>Cek harga jual kompetitor secara berkala. Jangan hanya bersaing di harga, tapi juga di kualitas produk, foto, dan deskripsi untuk value yang lebih tinggi.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">07</div>
+                    <div class="tips-content">
+                        <h4>Manfaatkan Flash Sale &amp; Voucher</h4>
+                        <p>Ikut flash sale bisa menaikkan visibility. Pastikan harga normal sudah mencakup potongan voucher agar tidak rugi saat promo berlangsung.</p>
+                    </div>
+                </div>
+                <div class="tips-item">
+                    <div class="tips-num">08</div>
+                    <div class="tips-content">
+                        <h4>Evaluasi &amp; Sesuaikan Berkala</h4>
+                        <p>Review harga setiap bulan. Jika biaya bahan naik atau kompetitor berubah harga, segera sesuaikan. Gunakan fitur riwayat PriceCraft untuk tracking.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-modal" id="authModal">
+        <div class="auth-box">
+            <button class="auth-close" id="authCloseBtn" type="button">&times;</button>
+            <div class="auth-hdr">
+                <div class="auth-hdr-ico">
+                    <svg class="ico"><use href="#i-shield"/></svg>
+                </div>
+                <h2 id="authTitle">Masuk ke Akun Anda</h2>
+                <p id="authSubtitle">Masukkan email dan password yang telah diberikan oleh admin</p>
+            </div>
+
+            <div class="auth-err" id="authErr"></div>
+            <form class="auth-form active" id="formLogin" autocomplete="off">
+                <div class="auth-fld">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="email@contoh.com" autocomplete="off">
+                </div>
+                <div class="auth-fld">
+                    <label for="loginPass">Password</label>
+                    <input type="password" id="loginPass" placeholder="Minimal 6 karakter" autocomplete="off">
+                </div>
+                <button class="auth-submit" type="submit">
+                    <svg class="ico" style="width:.9rem;height:.9rem"><use href="#i-user"/></svg>
+                    Masuk Sekarang
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <footer class="ft-t">PriceCraft &mdash; Semua kalkulasi berjalan di browser Anda. Data tersimpan aman di akun Anda.</footer>
+    <div style="position:fixed;bottom:12px;right:12px;z-index:10;">
+        <a href="/admin" style="font-size:.65rem;color:var(--fg-muted);opacity:.3;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='.3'">Admin Panel</a>
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
